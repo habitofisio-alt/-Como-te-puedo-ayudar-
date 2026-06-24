@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Segoe UI',sans-serif;background:#f0f0ec;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:20px;}
+  .deck{width:100%;max-width:720px;}
+  .slide{display:none;background:#fff;border-radius:16px;overflow:hidden;min-height:480px;position:relative;flex-direction:column;}
+  .slide.active{display:flex;}
+
+  /* Nav */
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:12px 0;width:100%;max-width:720px;margin-bottom:8px;}
+  .nav button{background:#829d5c;color:#fff;border:none;border-radius:8px;padding:8px 20px;font-size:14px;cursor:pointer;font-weight:600;transition:background .2s;}
+  .nav button:hover{background:#6a8249;}
+  .nav button:disabled{background:#ccc;cursor:default;}
+  .dots{display:flex;gap:6px;}
+  .dot{width:8px;height:8px;border-radius:50%;background:#ccc;transition:background .3s;}
+  .dot.active{background:#829d5c;}
+
+  /* Slide types */
+  .s-cover{background:#1A1A1A;color:#fff;justify-content:center;align-items:center;text-align:center;padding:40px;}
+  .s-cover .brand{color:#dbf0bc;font-size:13px;letter-spacing:3px;text-transform:uppercase;margin-bottom:20px;}
+  .s-cover h1{font-size:36px;font-weight:700;line-height:1.15;color:#fff;margin-bottom:12px;font-family:'Georgia',serif;letter-spacing:-.5px;}
+  .s-cover h1 span{color:#dbf0bc;}
+  .s-cover p{color:#aaa;font-size:15px;margin-top:16px;}
+  .s-cover .tag{display:inline-block;background:#829d5c;color:#fff;font-size:12px;padding:4px 12px;border-radius:20px;margin-bottom:24px;}
+
+  .s-split{flex-direction:row;min-height:480px;}
+  .s-split .left{width:42%;background:#1A1A1A;display:flex;flex-direction:column;justify-content:center;padding:36px 28px;}
+  .s-split .right{flex:1;padding:36px 28px;display:flex;flex-direction:column;justify-content:center;}
+  .s-split .left .num{font-size:72px;font-weight:900;color:#829d5c;line-height:1;}
+  .s-split .left h2{font-size:22px;color:#fff;font-weight:700;margin-top:8px;line-height:1.2;}
+  .s-split .left p{font-size:13px;color:#aaa;margin-top:12px;line-height:1.6;}
+
+  .s-full{padding:40px;}
+  .s-full .label{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#829d5c;font-weight:700;margin-bottom:12px;}
+  .s-full h2{font-size:28px;font-weight:800;color:#1A1A1A;margin-bottom:24px;line-height:1.2;}
+
+  /* Empathy card */
+  .pain-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px;}
+  .pain-card{background:#f7f7f4;border-radius:10px;padding:16px;border-left:4px solid #829d5c;}
+  .pain-card .icon{font-size:22px;margin-bottom:8px;}
+  .pain-card p{font-size:13px;color:#444;line-height:1.5;}
+
+  /* Why-fail list */
+  .fail-list{display:flex;flex-direction:column;gap:12px;margin-top:8px;}
+  .fail-item{display:flex;align-items:flex-start;gap:12px;background:#fff8f5;border-radius:10px;padding:14px 16px;border-left:4px solid #c0392b;}
+  .fail-item .fi-icon{font-size:20px;flex-shrink:0;margin-top:2px;}
+  .fail-item p{font-size:13px;color:#444;line-height:1.5;}
+  .fail-item strong{color:#1A1A1A;}
+
+  /* Solution */
+  .sol-card{background:#1A1A1A;border-radius:12px;padding:24px;margin-top:8px;display:flex;flex-direction:column;gap:10px;}
+  .sol-row{display:flex;align-items:center;gap:12px;}
+  .sol-ico{width:36px;height:36px;border-radius:50%;background:#829d5c;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+  .sol-row p{color:#dbf0bc;font-size:14px;line-height:1.4;}
+
+  /* Steps */
+  .step-badge{display:inline-block;background:#dbf0bc;color:#3a5a1c;font-size:11px;font-weight:800;padding:4px 10px;border-radius:20px;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;}
+  .step-body{font-size:14px;color:#555;line-height:1.7;}
+  .step-highlight{background:#f4f9ec;border-radius:10px;padding:14px 16px;margin-top:16px;border-left:4px solid #dbf0bc;}
+  .step-highlight p{font-size:13px;color:#3a5a1c;line-height:1.5;}
+
+  /* WhatsApp badge */
+  .wa-badge{display:inline-flex;align-items:center;gap:6px;background:#25D366;color:#fff;font-size:12px;font-weight:700;padding:5px 12px;border-radius:20px;margin-top:8px;}
+
+  /* CTA */
+  .s-cta{background:#1A1A1A;justify-content:center;align-items:center;text-align:center;padding:40px;}
+  .s-cta h2{font-size:30px;font-weight:700;color:#fff;line-height:1.2;margin-bottom:16px;font-family:'Georgia',serif;letter-spacing:-.5px;}
+  .s-cta h2 span{color:#dbf0bc;}
+  .s-cta p{color:#aaa;font-size:15px;max-width:380px;margin:0 auto 24px;}
+  .cta-btn{background:#829d5c;color:#fff;border:none;border-radius:10px;padding:14px 32px;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:.5px;}
+  .cta-btn:hover{background:#6a8249;}
+  .s-cta .sig{margin-top:32px;color:#666;font-size:13px;}
+  .s-cta .sig strong{color:#829d5c;}
+
+  /* Timeline */
+  .timeline{display:flex;flex-direction:column;gap:10px;margin-top:8px;}
+  .tl-item{display:flex;gap:14px;align-items:flex-start;}
+  .tl-dot{width:28px;height:28px;border-radius:50%;background:#829d5c;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:800;flex-shrink:0;margin-top:2px;}
+  .tl-line{flex:1;}
+  .tl-line strong{font-size:13px;color:#1A1A1A;display:block;}
+  .tl-line span{font-size:12px;color:#777;}
+  .tl-connector{width:2px;height:10px;background:#dbf0bc;margin-left:13px;}
+
+  @media(max-width:600px){
+    .s-split{flex-direction:column;}
+    .s-split .left{width:100%;padding:24px;}
+    .s-split .left .num{font-size:48px;}
+    .pain-grid{grid-template-columns:1fr;}
+    .s-full{padding:24px;}
+    .s-cover h1{font-size:26px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="deck">
+  <div class="nav">
+    <button id="prev" onclick="move(-1)" disabled>← Anterior</button>
+    <div class="dots" id="dots"></div>
+    <button id="next" onclick="move(1)">Siguiente →</button>
+  </div>
+
+  <!-- SLIDE 1: Portada -->
+  <div class="slide s-cover active" id="s0">
+    <div class="brand">@habitofisio</div>
+    <div class="tag">Fisioterapia Online Especializada</div>
+    <h1>Toma el control de tu<br>recuperación <span>HOY</span></h1>
+    <p>Moisés Sangronis · Lic. en Fisioterapia</p>
+    <p style="font-size:12px;color:#777;margin-top:10px;line-height:1.9;letter-spacing:.3px;">F.V.FT Nro: 4762 &nbsp;·&nbsp; M.P.P.S Nro: 3381 &nbsp;·&nbsp; Nº Colegiado: 2072</p>
+  </div>
+
+  <!-- SLIDE 2: El problema -->
+  <div class="slide s-full" id="s1">
+    <div class="label">El problema</div>
+    <h2>¿Te suena familiar?</h2>
+    <div class="pain-grid">
+      <div class="pain-card">
+        <div class="icon">😔</div>
+        <p><strong>Dolor que no para.</strong> Llevas meses o años conviviendo con él y ya no sabes qué hacer.</p>
+      </div>
+      <div class="pain-card">
+        <div class="icon">😤</div>
+        <p><strong>Tratamientos sin resultado.</strong> Probaste distintas terapias, fármacos, masajes y ninguna te dio una solución a largo plazo.</p>
+      </div>
+      <div class="pain-card">
+        <div class="icon">😰</div>
+        <p><strong>Miedo a empeorar.</strong> Evitas moverte, cargar cosas o hacer ejercicio por temor a lesionarte.</p>
+      </div>
+      <div class="pain-card">
+        <div class="icon">😓</div>
+        <p><strong>Impacto en tu vida.</strong> El dolor afecta tu trabajo, tu descanso, relaciones cercanas o tu deporte favorito, bajando drásticamente tu calidad de vida.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: Por qué fallan -->
+  <div class="slide s-full" id="s2">
+    <div class="label">El problema de fondo</div>
+    <h2>¿Por qué no mejoró<br>con lo que ya probaste?</h2>
+    <div class="fail-list">
+      <div class="fail-item">
+        <div class="fi-icon">🔁</div>
+        <p><strong>Tratamientos genéricos.</strong> Sin una correcta evaluación y planificación de tu caso, podrías solo estar girando entre masajes, corriente, calor y frío más de lo necesario.</p>
+      </div>
+      <div class="fail-item">
+        <div class="fi-icon">📭</div>
+        <p><strong>Sin seguimiento real.</strong> Una sesión semanal no alcanza. El dolor lumbar crónico requiere acompañamiento continuo, un guía que te prepare para los escenarios que se presentarán en tu día a día.</p>
+      </div>
+      <div class="fail-item">
+        <div class="fi-icon">🧩</div>
+        <p><strong>Se trató el síntoma, no la causa.</strong> El dolor lumbar crónico tiene raíces más profundas que requieren un análisis detallado de tu caso.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4: La solución -->
+  <div class="slide s-split" id="s3">
+    <div class="left">
+      <div class="num">💡</div>
+      <h2>Un enfoque diferente</h2>
+      <p>Rehabilitación online personalizada, diseñada específicamente para ti y tu caso.</p>
+    </div>
+    <div class="right">
+      <div class="label">La solución</div>
+      <h2 style="font-size:20px;color:#1A1A1A;font-weight:800;margin-bottom:16px;">¿Qué hace diferente<br>este proceso?</h2>
+      <div class="sol-card">
+        <div class="sol-row">
+          <div class="sol-ico">🔍</div>
+          <p>Análisis profundo de <strong style="color:#fff;">tu historia clínica</strong> antes de cualquier decisión</p>
+        </div>
+        <div class="sol-row">
+          <div class="sol-ico">🎯</div>
+          <p>Plan de tratamiento <strong style="color:#fff;">100% personalizado</strong> según tus objetivos</p>
+        </div>
+        <div class="sol-row">
+          <div class="sol-ico">💬</div>
+          <p><strong style="color:#fff;">Comunicación directa</strong> conmigo vía WhatsApp en todo momento</p>
+        </div>
+        <div class="sol-row">
+          <div class="sol-ico">📱</div>
+          <p>Todo desde <strong style="color:#fff;">cualquier lugar</strong>, sin desplazamientos</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5: Paso I -->
+  <div class="slide s-split" id="s4">
+    <div class="left">
+      <div class="num" style="font-size:48px;">I</div>
+      <h2>Tu historia<br>a fondo</h2>
+      <p>Nada al azar. Tu información es la base de un diagnóstico preciso.</p>
+    </div>
+    <div class="right">
+      <div class="step-badge">Paso 1</div>
+      <div class="step-body">
+        <p>Antes de nuestra videollamada de evaluación, completarás varios <strong>formularios clínicos detallados</strong> donde recopilaremos:</p>
+        <br>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot">✓</div>
+            <div class="tl-line"><strong>Síntomas y evolución</strong><span>Cuándo empezó, cómo se comporta el dolor</span></div>
+          </div>
+          <div class="tl-connector"></div>
+          <div class="tl-item">
+            <div class="tl-dot">✓</div>
+            <div class="tl-line"><strong>Antecedentes clínicos</strong><span>Historial médico, lesiones previas, tratamientos</span></div>
+          </div>
+          <div class="tl-connector"></div>
+          <div class="tl-item">
+            <div class="tl-dot">✓</div>
+            <div class="tl-line"><strong>Pruebas e informes</strong><span>Cualquier estudio complementario que tengas</span></div>
+          </div>
+          <div class="tl-connector"></div>
+          <div class="tl-item">
+            <div class="tl-dot">✓</div>
+            <div class="tl-line"><strong>Tu contexto de vida</strong><span>Trabajo, rutina, objetivos personales</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6: Paso II -->
+  <div class="slide s-split" id="s5">
+    <div class="left">
+      <div class="num" style="font-size:48px;">II</div>
+      <h2>Evaluación<br>1 a 1</h2>
+      <p>Aquí empieza a tomar forma tu plan de recuperación.</p>
+    </div>
+    <div class="right">
+      <div class="step-badge">Paso 2</div>
+      <div class="step-body">
+        <p>Con toda tu información ya analizada, hacemos una <strong>videollamada de evaluación</strong> donde:</p>
+        <br>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-dot">🎥</div>
+            <div class="tl-line"><strong>Evaluamos tu movimiento</strong><span>Tests funcionales en tiempo real</span></div>
+          </div>
+          <div class="tl-connector"></div>
+          <div class="tl-item">
+            <div class="tl-dot">🎯</div>
+            <div class="tl-line"><strong>Definimos tus objetivos</strong><span>¿Qué quieres recuperar? ¿En cuánto tiempo?</span></div>
+          </div>
+          <div class="tl-connector"></div>
+          <div class="tl-item">
+            <div class="tl-dot">📋</div>
+            <div class="tl-line"><strong>Trazamos el plan de acción</strong><span>Estrategia clara y personalizada para ti</span></div>
+          </div>
+          <div class="tl-connector"></div>
+          <div class="tl-item">
+            <div class="tl-dot">🤝</div>
+            <div class="tl-line"><strong>Establecemos el compromiso</strong><span>Tú te comprometes, yo te acompaño</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7: Paso III -->
+  <div class="slide s-split" id="s6">
+    <div class="left">
+      <div class="num" style="font-size:48px;">III</div>
+      <h2>Tu cuadro<br>de mando</h2>
+      <p>Todo lo que necesitas, organizado y accesible para ti en un solo lugar.</p>
+    </div>
+    <div class="right">
+      <div class="step-badge">Paso 3</div>
+      <div class="step-body">
+        <p>Con toda la información recopilada, construyo <strong>tu plan de tratamiento personalizado</strong> y tendrás acceso a tu propio cuadro de seguimiento con:</p>
+        <br>
+        <div class="fail-list" style="gap:8px;">
+          <div class="fail-item" style="border-left-color:#829d5c;background:#f4f9ec;">
+            <div class="fi-icon">🎬</div>
+            <p>Tus <strong>ejercicios en video</strong>, explicados paso a paso</p>
+          </div>
+          <div class="fail-item" style="border-left-color:#829d5c;background:#f4f9ec;">
+            <div class="fi-icon">📈</div>
+            <p><strong>Estadísticas de mejora</strong> y evolución visible semana a semana</p>
+          </div>
+          <div class="fail-item" style="border-left-color:#829d5c;background:#f4f9ec;">
+            <div class="fi-icon">🗓️</div>
+            <p><strong>Registro de tu progreso</strong> desde el primer día</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 8: Paso IV -->
+  <div class="slide s-split" id="s7">
+    <div class="left">
+      <div class="num" style="font-size:48px;">IV</div>
+      <h2>Siempre<br>contigo</h2>
+      <p>Educarte sobre cómo actuar es clave.</p>
+    </div>
+    <div class="right">
+      <div class="step-badge">Paso 4</div>
+      <div class="step-body">
+        <p>El seguimiento es <strong>continuo y real</strong>. Educarte sobre cómo actuar es clave:</p>
+        <br>
+        <div class="step-highlight">
+          <p>📋 <strong>Formulario semanal</strong> para conocer cómo evolucionas, cómo te sientes y ajustar el plan si es necesario.</p>
+        </div>
+        <br>
+        <p>Y lo más importante:</p>
+        <div class="wa-badge">💬 WhatsApp directo conmigo</div>
+        <br><br>
+        <p style="font-size:13px;color:#555;">Cualquier duda, dolor inesperado o ajuste necesario — me escribes y te respondo. <strong>Sin intermediarios, sin esperar a la próxima cita.</strong></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 9: CTA -->
+  <div class="slide s-cta" id="s8">
+    <h2>¿Listo para dejar<br>el dolor <span>en el pasado</span>?</h2>
+    <p>Este es el momento de tomar acción. Juntos vamos a construir el camino de regreso a tu vida sin limitaciones.</p>
+    <button class="cta-btn">Empezar mi recuperación</button>
+    <div class="sig">
+      <strong>Moisés Sangronis</strong> · Lic. en Fisioterapia<br>
+      <span style="color:#829d5c;">@habitofisio</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let cur = 0;
+  const slides = document.querySelectorAll('.slide');
+  const dotsEl = document.getElementById('dots');
+  const total = slides.length;
+
+  slides.forEach((_,i)=>{
+    const d = document.createElement('div');
+    d.className = 'dot' + (i===0?' active':'');
+    d.onclick = ()=>goTo(i);
+    dotsEl.appendChild(d);
+  });
+
+  function goTo(n){
+    slides[cur].classList.remove('active');
+    dotsEl.children[cur].classList.remove('active');
+    cur = n;
+    slides[cur].classList.add('active');
+    dotsEl.children[cur].classList.add('active');
+    document.getElementById('prev').disabled = cur===0;
+    document.getElementById('next').disabled = cur===total-1;
+  }
+
+  function move(d){ if(cur+d>=0 && cur+d<total) goTo(cur+d); }
+</script>
+</body>
+</html>
